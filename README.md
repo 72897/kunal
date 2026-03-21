@@ -14,7 +14,7 @@ Each browser feature is easy to read about and harder to use well. Every page he
 
 ## Features
 
-- **Tasks** (`local.html`): local storage with edit, finish and filter
+- **Tasks** (`local.html`): local storage with edit, finish, filter and undo
 - **Posts** (`httpreq.html`): fetch with search, pages and error messages
 - **Battery** (`battery.html`): Battery Status API, with a message where the browser has none
 - **Map** (`map.html`): your position on a map

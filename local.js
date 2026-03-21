@@ -4,6 +4,9 @@ const input = document.querySelector("#input");
 const list = document.querySelector("#list-container");
 const left = document.querySelector("#left");
 const filters = document.querySelector("#filters");
+const clear = document.querySelector("#clear");
+const undo = document.querySelector("#undo");
+let beforeDelete = null;
 let filter = "all";
 
 function readTasks() {
@@ -20,7 +23,16 @@ let tasks = readTasks();
 function save(next) {
   tasks = next;
   localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  undo.hidden = true;
   draw();
+}
+
+// The button stays until the next change, so an old list never overwrites newer work
+function removeTasks(keep) {
+  const old = tasks;
+  save(tasks.filter(keep));
+  beforeDelete = old;
+  undo.hidden = false;
 }
 
 const update = (id, change) => save(tasks.map((task) => (task.id === id ? { ...task, ...change } : task)));
@@ -47,7 +59,7 @@ function taskRow(task) {
   remove.textContent = "X";
   remove.className = "delete";
   remove.setAttribute("aria-label", `Delete ${task.title}`);
-  remove.addEventListener("click", () => save(tasks.filter((other) => other.id !== task.id)));
+  remove.addEventListener("click", () => removeTasks((other) => other.id !== task.id));
 
   row.append(done, title, remove);
   return row;
@@ -57,6 +69,7 @@ function draw() {
   const shown = tasks.filter((task) => filter === "all" || Boolean(task.done) === (filter === "done"));
   list.replaceChildren(...shown.map(taskRow));
   left.textContent = `${tasks.filter((task) => !task.done).length} of ${tasks.length} tasks left`;
+  clear.hidden = !tasks.some((task) => task.done);
   for (const button of filters.children) button.setAttribute("aria-pressed", button.value === filter);
 }
 
@@ -74,9 +87,13 @@ filters.addEventListener("click", (event) => {
   draw();
 });
 
+clear.addEventListener("click", () => removeTasks((task) => !task.done));
+undo.addEventListener("click", () => save(beforeDelete));
+
 // Another tab changed the list
 window.addEventListener("storage", () => {
   tasks = readTasks();
+  undo.hidden = true;
   draw();
 });
 
