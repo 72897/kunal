@@ -6,6 +6,8 @@ const left = document.querySelector("#left");
 const filters = document.querySelector("#filters");
 const clear = document.querySelector("#clear");
 const undo = document.querySelector("#undo");
+const find = document.querySelector("#find");
+const copy = document.querySelector("#copy");
 let beforeDelete = null;
 let filter = "all";
 
@@ -66,10 +68,16 @@ function taskRow(task) {
 }
 
 function draw() {
-  const shown = tasks.filter((task) => filter === "all" || Boolean(task.done) === (filter === "done"));
+  const text = find.value.trim().toLowerCase();
+  const shown = tasks.filter(
+    (task) => (filter === "all" || Boolean(task.done) === (filter === "done")) && task.title.toLowerCase().includes(text)
+  );
+  // The sort keeps the order of equal tasks, so only finished ones move
+  shown.sort((a, b) => Number(Boolean(a.done)) - Number(Boolean(b.done)));
   list.replaceChildren(...shown.map(taskRow));
   left.textContent = `${tasks.filter((task) => !task.done).length} of ${tasks.length} tasks left`;
   clear.hidden = !tasks.some((task) => task.done);
+  copy.hidden = tasks.every((task) => task.done);
   for (const button of filters.children) button.setAttribute("aria-pressed", button.value === filter);
 }
 
@@ -79,6 +87,18 @@ form.addEventListener("submit", (event) => {
   if (!title) return;
   save([{ id: Date.now(), title, done: false }, ...tasks]);
   input.value = "";
+});
+
+find.addEventListener("input", draw);
+
+copy.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(tasks.filter((task) => !task.done).map((task) => `- ${task.title}`).join("\n"));
+    copy.textContent = "Copied";
+  } catch {
+    copy.textContent = "Copying was not allowed";
+  }
+  setTimeout(() => (copy.textContent = "Copy open tasks"), 2000);
 });
 
 filters.addEventListener("click", (event) => {
