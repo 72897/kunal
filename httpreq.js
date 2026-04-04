@@ -26,6 +26,38 @@ async function fetchPosts() {
   }
 }
 
+// The comments are only loaded when somebody opens them
+function commentsOf(post) {
+  const box = document.createElement("details");
+  const label = document.createElement("summary");
+  label.textContent = "Comments";
+  const text = document.createElement("div");
+  box.append(label, text);
+  box.addEventListener("toggle", async () => {
+    if (!box.open || box.dataset.loaded) return;
+    text.textContent = "Loading...";
+    try {
+      const response = await fetch(`${URL_POSTS}/${post.id}/comments`, { signal: AbortSignal.timeout(10000) });
+      if (!response.ok) throw new Error(response.status);
+      const comments = await response.json();
+      label.textContent = `Comments (${comments.length})`;
+      text.replaceChildren(
+        ...comments.map((comment) => {
+          const line = document.createElement("p");
+          const author = document.createElement("strong");
+          author.textContent = `${comment.email}: `;
+          line.append(author, comment.body);
+          return line;
+        })
+      );
+      box.dataset.loaded = "yes";
+    } catch {
+      text.textContent = "Comments could not be loaded. Close and open to try again.";
+    }
+  });
+  return box;
+}
+
 function card(post) {
   const box = document.createElement("article");
   box.className = "card";
@@ -33,7 +65,7 @@ function card(post) {
   title.textContent = post.title;
   const body = document.createElement("p");
   body.textContent = post.body;
-  box.append(title, body);
+  box.append(title, body, commentsOf(post));
   return box;
 }
 
