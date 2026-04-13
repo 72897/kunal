@@ -11,7 +11,7 @@ function geo() {
       const long = position.coords.longitude;
       map.innerHTML = `<iframe src="https://maps.google.com/maps?q=${lat},${long}&z=15&output=embed" title="Your location" width="100%" height="100%" style="border:0" allowfullscreen></iframe>`;
 
-      getLocation(lat, long);
+      getLocation(lat, long, position.coords.accuracy);
     }, function (error) {
       map.textContent = `Unable to get your location: ${error.message}`;
     });
@@ -20,7 +20,21 @@ function geo() {
   }
 }
 
-const getLocation = async (lat, long) => {
+function copyButton(text) {
+  const button = document.createElement("button");
+  button.textContent = "Copy coordinates";
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = "Copied";
+    } catch {
+      button.textContent = text; // can still be selected and copied by hand
+    }
+  });
+  return button;
+}
+
+const getLocation = async (lat, long, accuracy) => {
   try {
     const response = await fetch(
       `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${long}&localityLanguage=en`
@@ -36,6 +50,7 @@ const getLocation = async (lat, long) => {
       Country: country.countryName,
       Continent: country.continent,
       Coordinates: `${lat.toFixed(4)}, ${long.toFixed(4)}`,
+      "Exact to": accuracy < 1000 ? `${Math.round(accuracy)} m` : `${(accuracy / 1000).toFixed(1)} km`,
     };
     country_container.replaceChildren(
       ...Object.entries(details).map(([label, value]) => {
@@ -44,7 +59,8 @@ const getLocation = async (lat, long) => {
         name.textContent = `${label}: `;
         row.append(name, value || "-");
         return row;
-      })
+      }),
+      copyButton(`${lat}, ${long}`)
     );
   } catch {
     country_container.textContent = "Address details are unavailable.";
