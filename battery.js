@@ -15,7 +15,10 @@ async function start() {
   }
   const battery = await navigator.getBattery();
   const draw = () => {
-    show("batteryLevel", `${Math.round(battery.level * 100)}%`);
+    const level = `${Math.round(battery.level * 100)}%`;
+    show("batteryLevel", level);
+    document.querySelector("#bar").value = battery.level;
+    document.title = `${level}${battery.charging ? " charging" : ""} - Battery API`; // visible in the tab
     show("batteryCharging", battery.charging ? "Yes" : "No");
     show("batteryChargingTime", battery.charging ? duration(battery.chargingTime) : "Not charging");
     show("batteryDisChargingTime", battery.charging ? "Plugged in" : duration(battery.dischargingTime));
