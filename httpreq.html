@@ -15,6 +15,11 @@
     </header>
     <h1 class="title">List of posts</h1>
     <input id="search" type="search" aria-label="Search posts" placeholder="Search posts" hidden />
+    <select id="sort" aria-label="Order" hidden>
+      <option value="">Normal order</option>
+      <option value="up">Title A to Z</option>
+      <option value="down">Title Z to A</option>
+    </select>
     <p id="status" role="status"></p>
     <main class="container"></main>
     <div id="pages"></div>

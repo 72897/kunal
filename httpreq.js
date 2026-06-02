@@ -3,6 +3,7 @@ const PAGE_SIZE = 9;
 const container = document.querySelector(".container");
 const button = document.querySelector("#btn");
 const search = document.querySelector("#search");
+const sort = document.querySelector("#sort");
 const status = document.querySelector("#status");
 const pages = document.querySelector("#pages");
 let posts = [];
@@ -18,6 +19,7 @@ async function fetchPosts() {
     posts = await response.json();
     button.textContent = "Fetch again";
     search.hidden = false;
+    sort.hidden = false;
     draw();
   } catch (error) {
     status.textContent = error.name === "TimeoutError" ? "The server took too long. Try again." : `Posts could not be loaded: ${error.message}`;
@@ -72,6 +74,7 @@ function card(post) {
 function draw() {
   const text = search.value.trim().toLowerCase();
   const found = posts.filter((post) => `${post.title} ${post.body}`.toLowerCase().includes(text));
+  if (sort.value) found.sort((a, b) => a.title.localeCompare(b.title) * (sort.value === "up" ? 1 : -1));
   const last = Math.max(0, Math.ceil(found.length / PAGE_SIZE) - 1);
   page = Math.min(page, last);
   status.textContent = found.length ? `${found.length} posts, page ${page + 1} of ${last + 1}` : "No post matches your search.";
@@ -91,7 +94,18 @@ function draw() {
 }
 
 button.addEventListener("click", fetchPosts);
+sort.addEventListener("change", () => {
+  page = 0;
+  draw();
+});
+const START = new URLSearchParams(location.search).get("q");
+if (START) {
+  search.value = START;
+  fetchPosts();
+}
+
 search.addEventListener("input", () => {
   page = 0;
+  history.replaceState(null, "", search.value ? `?q=${encodeURIComponent(search.value)}` : location.pathname);
   draw();
 });
