@@ -1,88 +1,83 @@
-const inputEl = document.querySelector("#input");
-const buttonEl = document.querySelector("#delete");
-const outputEl = document.querySelector("#list-container");
+const STORAGE_KEY = "tasks";
 const form = document.querySelector("form");
+const input = document.querySelector("#input");
+const list = document.querySelector("#list-container");
+const left = document.querySelector("#left");
+const filters = document.querySelector("#filters");
+let filter = "all";
 
-const escapeHTML = (value) => {
-  const div = document.createElement("div");
-  div.textContent = value;
-  return div.innerHTML;
-};
-
-//Delete task
-
-const removeTask = (id) => {
-  let tasks;
-  if (localStorage.getItem("tasks") === null) {
-    tasks = [];
-  } else {
-    tasks = JSON.parse(localStorage.getItem("tasks"));
+function readTasks() {
+  try {
+    const tasks = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return Array.isArray(tasks) ? tasks : [];
+  } catch {
+    return [];
   }
-  tasks = tasks.filter((task) => {
-    return task.id !== +id;
-  });
-  localStorage.setItem("tasks", JSON.stringify(tasks));
-  getTasks();
-};
+}
 
-//get tasks
-const getTasks = () => {
-  let tasks;
-  if (localStorage.getItem("tasks") === null) {
-    tasks = [];
-  } else {
-    tasks = JSON.parse(localStorage.getItem("tasks"));
-  }
-  console.log(tasks);
-  //Display to DOM
-  let output;
-  const allTasks = tasks.map((task) => {
-    return `
-    <li id="item">
-            <span>${escapeHTML(task.title)}</span>
-            <button onclick="removeTask('${task.id}')" id="delete">X</button>
-          </li>
-    `;
-  });
-  output = allTasks.join("");
-  outputEl.innerHTML = output;
-};
-getTasks();
+let tasks = readTasks();
 
-//Add Task and save into loclal storage
-const addTask = (e) => {
-  e.preventDefault();
-  //check if input is empty
-  if (inputEl.value === "") {
-    alert("Please enter a task");
-  }
+function save(next) {
+  tasks = next;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  draw();
+}
 
-  //get the item
-  const task = inputEl.value;
-  if (task) {
-    let tasks;
-    if (localStorage.getItem("tasks") === null) {
-      tasks = [];
-      console.log(tasks);
-    } else {
-      tasks = JSON.parse(localStorage.getItem("tasks"));
-      console.log(tasks);
-    }
-    tasks.unshift({
-      id: Date.now(),
-      title: task,
-    });
-    //Save to storage
-    localStorage.setItem("tasks", JSON.stringify(tasks));
-    //empty input
-    inputEl.value = "";
-  }
-  getTasks();
-};
-//Get items
+const update = (id, change) => save(tasks.map((task) => (task.id === id ? { ...task, ...change } : task)));
 
-//remove
+function taskRow(task) {
+  const row = document.createElement("li");
+  row.className = "item";
 
-//Event Listener
+  const done = document.createElement("input");
+  done.type = "checkbox";
+  done.checked = Boolean(task.done);
+  done.setAttribute("aria-label", `Finished: ${task.title}`);
+  done.addEventListener("change", () => update(task.id, { done: done.checked }));
 
-form.addEventListener("submit", addTask);
+  // The title is an input, so a task can be corrected in place
+  const title = document.createElement("input");
+  title.value = task.title;
+  title.maxLength = 200;
+  title.setAttribute("aria-label", "Task");
+  title.className = task.done ? "title done" : "title";
+  title.addEventListener("change", () => update(task.id, { title: title.value.trim() || task.title }));
+
+  const remove = document.createElement("button");
+  remove.textContent = "X";
+  remove.className = "delete";
+  remove.setAttribute("aria-label", `Delete ${task.title}`);
+  remove.addEventListener("click", () => save(tasks.filter((other) => other.id !== task.id)));
+
+  row.append(done, title, remove);
+  return row;
+}
+
+function draw() {
+  const shown = tasks.filter((task) => filter === "all" || Boolean(task.done) === (filter === "done"));
+  list.replaceChildren(...shown.map(taskRow));
+  left.textContent = `${tasks.filter((task) => !task.done).length} of ${tasks.length} tasks left`;
+  for (const button of filters.children) button.setAttribute("aria-pressed", button.value === filter);
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const title = input.value.trim();
+  if (!title) return;
+  save([{ id: Date.now(), title, done: false }, ...tasks]);
+  input.value = "";
+});
+
+filters.addEventListener("click", (event) => {
+  if (!event.target.value) return;
+  filter = event.target.value;
+  draw();
+});
+
+// Another tab changed the list
+window.addEventListener("storage", () => {
+  tasks = readTasks();
+  draw();
+});
+
+draw();
