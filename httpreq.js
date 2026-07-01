@@ -1,42 +1,65 @@
+const URL_POSTS = "https://jsonplaceholder.typicode.com/posts";
+const PAGE_SIZE = 9;
 const container = document.querySelector(".container");
-const title = document.querySelector(".title");
-const btn = document.querySelector("#btn");
+const button = document.querySelector("#btn");
+const search = document.querySelector("#search");
+const status = document.querySelector("#status");
+const pages = document.querySelector("#pages");
+let posts = [];
+let page = 0;
 
-//Making http request
-
-//1. Get the endppoint of the server/api
-const url = "https://jsonplaceholder.typicode.com/posts";
-
-// fetch(url)
-//   .then(res => {
-//     res.json().then(data => console.log(data));
-//   })
-//   .catch(err => console.log(err));
-
-const fetchPosts = async () => {
+async function fetchPosts() {
+  button.disabled = true;
+  status.textContent = "Loading...";
   try {
-    const response = await fetch(url);
-    const data = await response.json();
-
-    //display to DOM
-    const results = data.map((post) => {
-      return `
-        <div class="card">
-        <div class="card-title">
-          <h2>${post.title}</h2>
-        </div>
-        <div class="card-body">
-          <p>
-           ${post.body}
-          </p>
-        </div>
-      </div>
-        `;
-    });
-    container.innerHTML = results.join("");
+    const response = await fetch(URL_POSTS, { signal: AbortSignal.timeout(10000) });
+    // fetch does not fail on 404 or 500, so the status has to be checked
+    if (!response.ok) throw new Error(`The server answered with ${response.status}`);
+    posts = await response.json();
+    button.textContent = "Fetch again";
+    search.hidden = false;
+    draw();
   } catch (error) {
-    console.log(error);
+    status.textContent = error.name === "TimeoutError" ? "The server took too long. Try again." : `Posts could not be loaded: ${error.message}`;
+  } finally {
+    button.disabled = false;
   }
-};
+}
 
-btn.addEventListener("click", fetchPosts);
+function card(post) {
+  const box = document.createElement("article");
+  box.className = "card";
+  const title = document.createElement("h2");
+  title.textContent = post.title;
+  const body = document.createElement("p");
+  body.textContent = post.body;
+  box.append(title, body);
+  return box;
+}
+
+function draw() {
+  const text = search.value.trim().toLowerCase();
+  const found = posts.filter((post) => `${post.title} ${post.body}`.toLowerCase().includes(text));
+  const last = Math.max(0, Math.ceil(found.length / PAGE_SIZE) - 1);
+  page = Math.min(page, last);
+  status.textContent = found.length ? `${found.length} posts, page ${page + 1} of ${last + 1}` : "No post matches your search.";
+  container.replaceChildren(...found.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map(card));
+
+  const move = (label, by, disabled) => {
+    const link = document.createElement("button");
+    link.textContent = label;
+    link.disabled = disabled;
+    link.addEventListener("click", () => {
+      page += by;
+      draw();
+    });
+    return link;
+  };
+  pages.replaceChildren(move("Previous", -1, page === 0), move("Next", 1, page === last));
+}
+
+button.addEventListener("click", fetchPosts);
+search.addEventListener("input", () => {
+  page = 0;
+  draw();
+});
