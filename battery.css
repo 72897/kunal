@@ -12,7 +12,8 @@ header {
   border-bottom: 1px solid #ccc;
   display: flex;
   align-items: center;
-  height: 200px;
+  min-height: 200px;
+  text-align: center;
   flex-direction: column;
   justify-content: center;
 }
@@ -57,15 +58,4 @@ span {
   font-size: 1.5rem;
   font-weight: 400;
   color: purple;
-}
-
-a {
-  text-decoration: none;
-  color: purple;
-  padding: 10px;
-  border: 1px solid purple;
-  border-radius: 5px;
-  margin: 10px;
-  font-size: 1.5rem;
-  font-weight: 400;
 }

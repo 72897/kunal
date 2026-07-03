@@ -1,60 +1,30 @@
-const batteryLevel = document.querySelector(".batteryLevel");
-const batteryCharging = document.querySelector(".batteryCharging");
-const batteryChargingTime = document.querySelector(".batteryChargingTime");
-const batteryDisChargingTime = document.querySelector(
-  ".batteryDisChargingTime"
-);
+const container = document.querySelector(".battery-container");
+const show = (name, text) => (document.querySelector(`.${name}`).textContent = text);
 
-//Batter API
+/** Turns seconds into "1 h 20 min". The browser gives Infinity when it does not know yet. */
+function duration(seconds) {
+  if (!Number.isFinite(seconds)) return "Unknown";
+  const minutes = Math.round(seconds / 60);
+  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+}
 
-const formatSeconds = (value) =>
-  Number.isFinite(value) ? value + " seconds" : "Unknown";
-
-const battery = () => {
-  if ("getBattery" in navigator) {
-    navigator.getBattery().then((battery) => {
-      function updateAllBatteryDetails() {
-        updateChrgingInfo();
-        updateLevelChange();
-        updateDischargingTimeInfo();
-        updateChargingTimeChangeInfo();
-      }
-      updateAllBatteryDetails();
-      //Battery Charging change
-      battery.addEventListener("chargingchange", () => {
-        updateChrgingInfo();
-      });
-      function updateChrgingInfo() {
-        const isCharging = battery.charging ? "Yes" : "No";
-        batteryCharging.innerHTML = isCharging;
-      }
-
-      //Battery charging time
-      battery.addEventListener("chargingtimechange", () => {
-        updateChargingTimeChangeInfo();
-      });
-      function updateChargingTimeChangeInfo() {
-        batteryChargingTime.innerHTML = formatSeconds(battery.chargingTime);
-      }
-      //Battery Discharging time
-      battery.addEventListener("dischargingtimechange", () => {
-        updateDischargingTimeInfo();
-      });
-      function updateDischargingTimeInfo() {
-        batteryDisChargingTime.innerHTML = formatSeconds(battery.dischargingTime);
-      }
-      //Battery level change
-      battery.addEventListener("levelchange", () => {
-        updateLevelChange();
-      });
-
-      function updateLevelChange() {
-        const level = Math.round(battery.level * 100) + "%";
-        batteryLevel.innerHTML = level;
-      }
-      //Battery status
-    });
+async function start() {
+  if (!navigator.getBattery) {
+    container.textContent = "This browser does not share the battery state. Try Chrome or Edge.";
+    return;
   }
-};
+  const battery = await navigator.getBattery();
+  const draw = () => {
+    show("batteryLevel", `${Math.round(battery.level * 100)}%`);
+    show("batteryCharging", battery.charging ? "Yes" : "No");
+    show("batteryChargingTime", battery.charging ? duration(battery.chargingTime) : "Not charging");
+    show("batteryDisChargingTime", battery.charging ? "Plugged in" : duration(battery.dischargingTime));
+    document.querySelector("#warning").hidden = battery.charging || battery.level > 0.2;
+  };
+  for (const name of ["levelchange", "chargingchange", "chargingtimechange", "dischargingtimechange"]) {
+    battery.addEventListener(name, draw);
+  }
+  draw();
+}
 
-battery();
+start();
