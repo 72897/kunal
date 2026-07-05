@@ -3,13 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>Survey form</title>
     <link rel="stylesheet" href="./project3.css" />
   </head>
   <body>
     <!-- form container -->
     <div class="container">
-      <h1 class="main-heading">Survey Form:</h1>
+      <h1 class="main-heading">Survey Form</h1>
       <hr />
       <!-- form start -->
       <form class="form-class">
@@ -40,7 +40,7 @@
                 required
               />
               <div id="last-name-help" class="help-text">
-                Enter last First Name
+                Enter Your Last Name
               </div>
             </div>
           </div>
@@ -350,7 +350,7 @@
                 <option value="South Georgia">
                   South Georgia and the South Sandwich Islands
                 </option>
-                <option value="Span">Spain</option>
+                <option value="Spain">Spain</option>
                 <option value="SriLanka">Sri Lanka</option>
                 <option value="St. Helena">St. Helena</option>
                 <option value="St. Pierre and Miguelon">
@@ -424,7 +424,7 @@
               <input
                 type="tel"
                 class="form-control-input"
-                id="first-name"
+                id="contact"
                 name="contact"
                 required
               />
@@ -473,9 +473,9 @@
               <input type="radio" id="bad" name="rating1" value="bad" />
               <label for="bad">Bad</label><br />
               <input type="radio" id="good" name="rating1" value="good" />
-              <label for="good">Good</label><br />
-              <input type="radio" id="excelent" name="rating1" value="other" />
-              <label for="excelent">Excelent</label><br />
+              <label for="good6">Good</label><br />
+              <input type="radio" id="excellent" name="rating1" value="other" />
+              <label for="excellent">Excellent</label><br />
             </div>
           </div>
           <div class="field-inputs" style="margin: 0.5rem 0px">
@@ -487,11 +487,11 @@
               <label for="good2">Good</label><br />
               <input
                 type="radio"
-                id="excelent2"
+                id="excellent2"
                 name="rating2"
-                value="excelent"
+                value="excellent"
               />
-              <label for="excelent2">Excelent</label><br />
+              <label for="excellent2">Excellent</label><br />
             </div>
           </div>
           <div class="field-inputs" style="margin: 0.5rem 0px">
@@ -503,11 +503,11 @@
               <label for="good3">Good</label><br />
               <input
                 type="radio"
-                id="excelent3"
+                id="excellent3"
                 name="rating3"
-                value="excelent"
+                value="excellent"
               />
-              <label for="excelent3">Excelent</label><br />
+              <label for="excellent3">Excellent</label><br />
             </div>
           </div>
           <div class="field-inputs" style="margin: 0.5rem 0px">
@@ -519,11 +519,11 @@
               <label for="good4">Good</label><br />
               <input
                 type="radio"
-                id="excelent4"
+                id="excellent4"
                 name="rating4"
-                value="excelent"
+                value="excellent"
               />
-              <label for="excelent4">Excelent</label><br />
+              <label for="excellent4">Excellent</label><br />
             </div>
           </div>
           <div class="field-inputs" style="margin: 0.5rem 0px">
@@ -535,11 +535,11 @@
               <label for="good5">Good</label><br />
               <input
                 type="radio"
-                id="excelent5"
+                id="excellent5"
                 name="rating5"
-                value="excelent"
+                value="excellent"
               />
-              <label for="excelent5">Excelent</label><br />
+              <label for="excellent5">Excellent</label><br />
             </div>
           </div>
           <div class="field-inputs" style="margin: 0.5rem 0px">
@@ -548,14 +548,14 @@
               <input type="radio" id="bad6" name="rating6" value="bad" />
               <label for="bad6">Bad</label><br />
               <input type="radio" id="good6" name="rating6" value="good" />
-              <label for="good">Good</label><br />
+              <label for="good6">Good</label><br />
               <input
                 type="radio"
-                id="excelent6"
+                id="excellent6"
                 name="rating6"
-                value="excelent"
+                value="excellent"
               />
-              <label for="excelent6">Excelent</label><br />
+              <label for="excellent6">Excellent</label><br />
             </div>
           </div>
           <div class="field-inputs" style="margin: 0.5rem 0px">
@@ -567,20 +567,23 @@
               <label for="good7">Good</label><br />
               <input
                 type="radio"
-                id="excelent7"
+                id="excellent7"
                 name="rating7"
-                value="excelent"
+                value="excellent"
               />
-              <label for="excelent7">Excelent</label><br />
+              <label for="excellent7">Excellent</label><br />
             </div>
           </div>
         </div>
         <!-- Rate ends -->
 
-        <button type="submit">Submit</button>
+        <button type="submit">Save answers</button>
+        <button type="reset">Clear form</button>
+        <p id="note" role="status"></p>
       </form>
       <!-- form ends -->
     </div>
     <!-- form container ends -->
+    <script src="./project3.js"></script>
   </body>
 </html>
