@@ -1,4 +1,4 @@
-*  color varibles for the page */
+/* color variables for the page */
 
 /*------------------------------------------------------------------
     style template for mexican resturant 
@@ -6,7 +6,7 @@
     author: cryptograghi 
 
 */
-root {
+:root {
   --font: slategrey;
   --background: wheat;
   --menuColor: slategrey;
