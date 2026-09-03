@@ -34,6 +34,16 @@ function copyButton(text) {
   return button;
 }
 
+function mapsLink(lat, long) {
+  const link = document.createElement("a");
+  link.href = `https://www.google.com/maps/search/?api=1&query=${lat},${long}`;
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = "Open in Google Maps";
+  link.style.marginLeft = "1rem";
+  return link;
+}
+
 const getLocation = async (lat, long, accuracy) => {
   try {
     const response = await fetch(
@@ -60,7 +70,8 @@ const getLocation = async (lat, long, accuracy) => {
         row.append(name, value || "-");
         return row;
       }),
-      copyButton(`${lat}, ${long}`)
+      copyButton(`${lat}, ${long}`),
+      mapsLink(lat, long)
     );
   } catch {
     country_container.textContent = "Address details are unavailable.";
