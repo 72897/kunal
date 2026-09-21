@@ -13,11 +13,24 @@ try {
   // an unreadable draft is ignored
 }
 
-form.addEventListener("input", () => localStorage.setItem(KEY, JSON.stringify(answers())));
+// Radio buttons with the same name are one question
+function showProgress() {
+  const names = new Set([...form.elements].map((field) => field.name).filter(Boolean));
+  const given = answers();
+  const done = [...names].filter((name) => given[name]?.trim()).length;
+  document.querySelector("#progress").textContent = `${done} of ${names.size} questions answered`;
+}
+showProgress();
+
+form.addEventListener("input", () => {
+  localStorage.setItem(KEY, JSON.stringify(answers()));
+  showProgress();
+});
 
 form.addEventListener("reset", () => {
   localStorage.removeItem(KEY);
   note.textContent = "";
+  setTimeout(showProgress); // the fields are only empty after this event
 });
 
 form.addEventListener("submit", (event) => {

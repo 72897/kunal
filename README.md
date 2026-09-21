@@ -18,7 +18,7 @@ Each browser feature is easy to read about and harder to use well. Every page he
 - **Posts** (`httpreq.html`): fetch with search, pages, comments and error messages
 - **Battery** (`battery.html`): Battery Status API, with a message where the browser has none
 - **Map** (`map.html`): your position on a map
-- **Survey** (`project3.html`): a form that keeps a draft and saves the answers as a file
+- **Survey** (`project3.html`): a form that keeps a draft, counts the answered questions and saves the answers as a file
 - **Landing page** (`project2.html`) and **restaurant** (`restaurant.html`): layout practice
 
 ## Built with
