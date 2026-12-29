@@ -3,6 +3,12 @@ const buttonEl = document.querySelector("#delete");
 const outputEl = document.querySelector("#list-container");
 const form = document.querySelector("form");
 
+const escapeHTML = (value) => {
+  const div = document.createElement("div");
+  div.textContent = value;
+  return div.innerHTML;
+};
+
 //Delete task
 
 const removeTask = (id) => {
@@ -10,7 +16,7 @@ const removeTask = (id) => {
   if (localStorage.getItem("tasks") === null) {
     tasks = [];
   } else {
-    tasks = JSON.parse(localStorage.getItem("tasks", tasks));
+    tasks = JSON.parse(localStorage.getItem("tasks"));
   }
   tasks = tasks.filter((task) => {
     return task.id !== +id;
@@ -33,7 +39,7 @@ const getTasks = () => {
   const allTasks = tasks.map((task) => {
     return `
     <li id="item">
-            <span>${task.title}</span>
+            <span>${escapeHTML(task.title)}</span>
             <button onclick="removeTask('${task.id}')" id="delete">X</button>
           </li>
     `;
@@ -48,7 +54,7 @@ const addTask = (e) => {
   e.preventDefault();
   //check if input is empty
   if (inputEl.value === "") {
-    alert("Pleast enter a task");
+    alert("Please enter a task");
   }
 
   //get the item

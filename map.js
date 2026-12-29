@@ -1,12 +1,7 @@
 const btn = document.getElementById("btn");
 const country_container = document.getElementById("country-container");
 const map = document.getElementById("map");
-//https://api.positionstack.com/v1/forward
-// ? access_key = YOUR_ACCESS_KEY
-// & query = 1600 Pennsylvania Ave NW, Washington DC
-//Geolocation API
-
-//d72c6b9912f63eb9912d54fefcf89c7d
+// Address details come from the BigDataCloud browser API, which needs no key
 
 function geo() {
   if ("geolocation" in navigator) {
@@ -16,6 +11,8 @@ function geo() {
       map.innerHTML = `<iframe src="https://maps.google.com/maps?q=${lat},${long}&z=15&output=embed" width="100%" height="100%" frameborder="0" style="border:0" allowfullscreen></iframe>`;
 
       getLocation(lat, long);
+    }, function (error) {
+      map.textContent = `Unable to get your location: ${error.message}`;
     });
   }
 }
@@ -23,37 +20,40 @@ function geo() {
 const getLocation = async (lat, long) => {
   try {
     const response = await fetch(
-      `http://api.positionstack.com/v1/reverse?access_key=d72c6b9912f63eb9912d54fefcf89c7d&query=${lat},${long}`
+      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${long}&localityLanguage=en`
     );
 
     const data = await response.json();
-    console.log(data);
-    const country = data.data[0];
+    const country = data.countryName ? data : null;
+    if (!country) {
+      country_container.innerHTML = "<p>Address details are unavailable.</p>";
+      return;
+    }
 
     country_container.innerHTML = `
     <div class="content">
-    <h2>Continent</h2>
-    <p>${country.continent}</p>
+    <h2>City</h2>
+    <p>${country.city || "-"}</p>
   </div>
   <div class="region">
     <h2>Region</h2>
-    <p>${country.region}</p>
+    <p>${country.principalSubdivision || "-"}</p>
   </div>
   <div class="street">
-    <h2>Street</h2>
-    <p>${country.street}</p>
+    <h2>Area</h2>
+    <p>${country.locality || "-"}</p>
   </div>
   <div class="region">
-    <h2>Region</h2>
-    <p>Region</p>
+    <h2>Country</h2>
+    <p>${country.countryName}</p>
   </div>
   <div class="Address">
-    <h2>Address</h2>
-    <p>${country.label}</p>
+    <h2>Continent</h2>
+    <p>${country.continent || "-"}</p>
   </div>`;
-    console.log(data);
   } catch (error) {
     console.log(error);
+    country_container.innerHTML = "<p>Address details are unavailable.</p>";
   }
 };
 

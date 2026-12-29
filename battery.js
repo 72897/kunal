@@ -7,6 +7,9 @@ const batteryDisChargingTime = document.querySelector(
 
 //Batter API
 
+const formatSeconds = (value) =>
+  Number.isFinite(value) ? value + " seconds" : "Unknown";
+
 const battery = () => {
   if ("getBattery" in navigator) {
     navigator.getBattery().then((battery) => {
@@ -31,15 +34,14 @@ const battery = () => {
         updateChargingTimeChangeInfo();
       });
       function updateChargingTimeChangeInfo() {
-        console.log(battery.chargingTime);
-        batteryChargingTime.innerHTML = battery.chargingTime + " seconds";
+        batteryChargingTime.innerHTML = formatSeconds(battery.chargingTime);
       }
       //Battery Discharging time
       battery.addEventListener("dischargingtimechange", () => {
         updateDischargingTimeInfo();
       });
       function updateDischargingTimeInfo() {
-        batteryDisChargingTime.innerHTML = battery.dischargingTime + " seconds";
+        batteryDisChargingTime.innerHTML = formatSeconds(battery.dischargingTime);
       }
       //Battery level change
       battery.addEventListener("levelchange", () => {
@@ -47,7 +49,7 @@ const battery = () => {
       });
 
       function updateLevelChange() {
-        const level = battery.level * 100 + "%";
+        const level = Math.round(battery.level * 100) + "%";
         batteryLevel.innerHTML = level;
       }
       //Battery status
