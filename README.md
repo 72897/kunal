@@ -14,8 +14,8 @@ Each browser feature is easy to read about and harder to use well. Every page he
 
 ## Features
 
-- **Tasks** (`local.html`): local storage with edit, finish, filter and undo
-- **Posts** (`httpreq.html`): fetch with search, pages, comments and error messages
+- **Tasks** (`local.html`): local storage with edit, finish, search, filter, undo and copy
+- **Posts** (`httpreq.html`): fetch with a search that can be shared, sorting, pages, comments and error messages
 - **Battery** (`battery.html`): Battery Status API, with a message where the browser has none
 - **Map** (`map.html`): your position on a map
 - **Survey** (`project3.html`): a form that keeps a draft, counts the answered questions and saves the answers as a file
@@ -25,15 +25,11 @@ Each browser feature is easy to read about and harder to use well. Every page he
 
 - HTML, CSS and JavaScript, no libraries
 
-## Run it locally
+## How to run it
 
-```bash
-git clone https://github.com/72897/kunal.git
-cd kunal
-npx serve .
-```
+1. On this page, click the green **Code** button, then **Download ZIP**. Extract the ZIP file.
 
-Then open the address it prints. There is nothing to install or build.
+2. Open the extracted folder and double-click `index.html`. It opens in your browser. Nothing has to be installed.
 
 ## Author
 
